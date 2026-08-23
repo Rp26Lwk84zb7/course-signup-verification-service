@@ -1,0 +1,20 @@
+{
+  "name": "course-signup-verification-service",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/signup_server.ts",
+    "demo": "tsx scripts/send_verification.ts",
+    "test": "tsx --test test/signup_policy.test.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

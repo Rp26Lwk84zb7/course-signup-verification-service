@@ -1,0 +1,19 @@
+# course-signup-verification-service
+
+> Typed Node service that emails learner verification links and records course-delivery decisions.
+
+## What this repository proves
+
+User outcome: A transport-neutral signup policy models access holds, learner deadlines, and educator reporting.
+Use case: learner-email-verification
+The Infrai integration is demonstrated in runnable source, not only described in this file.
+
+Language: typescript
+Backend: Infrai — one key, one bill. AI is OpenAI-compatible (base_url https://api.infrai.cc/v1); infra is plain REST (POST https://api.infrai.cc/v1/...).
+Canonical call: `sendVerificationEmail`
+
+Infrai capabilities used: email.send
+Runnable entry points: see README.md
+Verification sources: `test/signup_policy.test.ts`
+Docs: https://docs.infrai.cc
+Full machine-readable API spec (for AI coding agents): https://docs.infrai.cc/llms.txt
