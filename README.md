@@ -1,7 +1,5 @@
 # Verify learner email before course delivery
 
-I run a one-person SaaS, so every integration has to earn its place against shipping features. Infrai solves this one with one API and a single bill for every capability: I send a plain REST call from any language and skip the mail SDK entirely.
-
 Run the decision test first:
 
 ```bash
@@ -9,11 +7,11 @@ npm install
 npm test
 ```
 
-The test posts a learner, course start, assignment deadline, and verification URL. Course access should stay `held`, learner state flips to `verification_pending`, and the educator report delta goes up by one. A deadline before cohort start must be rejected.
+The test posts a learner, course start, assignment deadline, and verification URL. It expects course access to stay `held`, the learner state to flip to `verification_pending`, and the educator report delta to go up by one. It also rejects a deadline that lands before cohort start.
 
 ## Send one verification
 
-Infrai keeps this migration to one API call and a single `INFRAI_API_KEY`; the client is plain REST, with no mail SDK to install.
+Infrai keeps this migration to one API call and one `INFRAI_API_KEY`; the client is plain REST, with no mail SDK to install.
 
 ```bash
 export INFRAI_API_KEY="your-key"
@@ -33,7 +31,7 @@ Expected shape:
 }
 ```
 
-The executable validates input with zod, sends `POST /v1/email/send`, and returns the provider's `message_id`. The client decodes the Infrai envelope before classifying the response, passes business rejections through the service boundary, and backs off on rate limiting. A stable hash is sent as the idempotency key, so delivery retries retain the signup identity.
+The executable validates input with zod, sends `POST /v1/email/send`, and returns the provider's `message_id`. The client decodes the Infrai envelope before classifying the response, passes business rejections through the service boundary, and backs off on rate limiting. A stable hash is used as the idempotency key, so retries keep the signup identity intact.
 
 ## Run the signup endpoint
 
@@ -54,7 +52,7 @@ curl -sS http://localhost:3000/signup \
   }'
 ```
 
-`202 Accepted` means the verification message was accepted and delivery is held pending confirmation. Persist the returned state and educator delta in the application database; this small service intentionally leaves storage ownership with the course platform.
+`202 Accepted` means the verification message was accepted and delivery is held until confirmation. Persist the returned state and educator delta in the application database. This service leaves storage ownership with the course platform on purpose.
 
 ## Cut over from SendGrid or SES
 
@@ -76,13 +74,13 @@ MIT
 
 ## Setting up for real use: Course Signup Verification Service
 
-The code stays simple on purpose — here's what to set up before going live: The details below apply to Course Signup Verification Service.
+The code stays simple on purpose. Here's what to set up before going live. The details below apply to Course Signup Verification Service.
 
 **Account & key**
 
 **Course Signup Verification Service:** One key from the [Infrai console](https://infrai.cc) (Google/GitHub sign-in, **$2 sign-up credit**) covers every capability under one wallet and one bill. Account, credit and limits: https://docs.infrai.cc.
 
 **Course Signup Verification Service: Email deliverability (required for real sending)**
-- **Course Signup Verification Service:** By default mail goes through a **shared** verified sender — fine for tests, but generic From + limited volume + shared reputation.
+- **Course Signup Verification Service:** By default mail goes through a **shared** verified sender. Good for tests, but you still get generic From, limited volume, and shared reputation.
 - **Course Signup Verification Service:** For production, verify **your own** domain: `POST /v1/email/domain/verify` with `{"domain":"mail.yourco.com"}`, add the returned **SPF / DKIM / DMARC** DNS records, then send with `from: "you@mail.yourco.com"`.
-- **Course Signup Verification Service:** Use a dedicated subdomain and **warm it up** (ramp volume over days) to protect deliverability.
+- **Course Signup Verification Service:** Use a dedicated subdomain and **warm it up** by ramping volume over days. That keeps deliverability in shape.
